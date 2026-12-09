@@ -3,6 +3,8 @@ name: Docs pull request
 on: 
   pull_request:
     paths: ['docs/**']
+  push:
+    branches: [tmp-ci-run]
 
 permissions:
   contents: read

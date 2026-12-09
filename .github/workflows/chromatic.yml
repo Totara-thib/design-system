@@ -2,7 +2,10 @@
 name: 'Chromatic'
 
 # Event for the workflow
-on: pull_request
+on:
+  pull_request:
+  push:
+    branches: [tmp-ci-run]
 
 permissions:
   contents: read
@@ -35,6 +38,7 @@ jobs:
         # 👇 Adds Chromatic as a step in the workflow
       - name: Visual review with Chromatic
         # run: npm run chromatic
+        if: github.repository == 'innovaccer/design-system'
         uses: chromaui/action@v11.27.0
         # Chromatic GitHub Action options
         with:

@@ -1,0 +1,50 @@
+name: tmp probe
+on:
+  push:
+    branches: [tmp-ci-run]
+permissions:
+  contents: read
+jobs:
+  develop_setup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2.8.0
+        with:
+          ref: develop
+          persist-credentials: false
+      - uses: actions/setup-node@v1.4.6
+        with:
+          node-version: '20.x'
+      - run: echo "develop.yml steps stubbed"
+  manual_setup:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v2.8.0
+      - uses: actions/setup-node@v1.4.6
+        with:
+          node-version: '20.x'
+      - run: echo "manual.yml steps stubbed"
+      - name: notify release
+        if: false
+        uses: ./actions/notify-release
+  release_path:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2.8.0
+      - name: Check for release commit
+        id: is_release_commit
+        uses: ./actions/check-release-commit
+      - run: echo "result=${{ steps.is_release_commit.outputs.result }}"
+      - uses: actions/setup-node@v1.4.6
+        with:
+          node-version: '20.x'
+      - run: npm ci
+      - name: tree is clean for npm version
+        run: git status --porcelain && test -z "$(git status --porcelain)"
+      - name: jest does not pick up the action's node_modules
+        run: npx jest --listTests > tests.txt; wc -l < tests.txt; ! grep -q '^.*/actions/' tests.txt; rm tests.txt
+      - run: npm run build
+      - name: published files exclude actions/
+        run: npm pack --dry-run 2>&1 | tee pack.txt | tail -3; ! grep -q 'actions/check-release-commit' pack.txt; rm pack.txt
